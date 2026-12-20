@@ -1,220 +1,410 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Menu Warung Bakso</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warung Cak Debbi</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-stone-100 text-stone-800 pb-28">
 
-  <!-- Header & Info Meja -->
-  <header class="bg-red-700 text-white p-4 sticky top-0 z-20 shadow-md">
-    <div class="max-w-md mx-auto flex justify-between items-center">
+<header class="bg-red-700 text-white p-4 sticky top-0 z-20 shadow">
+  <div class="max-w-md mx-auto flex justify-between items-center">
+    <div>
+      <h1 class="font-bold text-lg">Warung Cak Debbi</h1>
+      <p class="text-xs text-red-100">Pesan langsung dari meja</p>
+    </div>
+    <div class="bg-white text-red-700 px-3 py-2 rounded-lg font-bold text-sm">
+      MEJA <span id="nomor-meja">01</span>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-md mx-auto p-4">
+  <div class="mb-4">
+    <h2 class="font-bold text-xl">Menu Kami</h2>
+    <p class="text-sm text-stone-500">Silakan pilih menu favoritmu.</p>
+  </div>
+
+  <div class="flex gap-2 overflow-x-auto pb-3">
+    <button onclick="filterMenu('semua')" class="btn-kat bg-red-700 text-white px-4 py-2 rounded-full text-sm">Semua</button>
+    <button onclick="filterMenu('bakso')" class="btn-kat bg-white px-4 py-2 rounded-full text-sm">Bakso</button>
+    <button onclick="filterMenu('Mie')" class="btn-kat bg-white px-4 py-2 rounded-full text-sm">Mie</button>
+    <button onclick="filterMenu('minuman')" class="btn-kat bg-white px-4 py-2 rounded-full text-sm">Minuman</button>
+    <button onclick="filterMenu('tambahan')" class="btn-kat bg-white px-4 py-2 rounded-full text-sm">Tambahan</button>
+  </div>
+
+  <div id="daftar-menu" class="space-y-3"></div>
+</main>
+
+<!-- Keranjang bawah -->
+<div id="bar-keranjang" class="hidden fixed bottom-0 inset-x-0 bg-white border-t p-4 shadow-lg z-30">
+  <div class="max-w-md mx-auto flex justify-between items-center">
+    <div>
+      <p class="text-xs text-stone-500"><span id="total-item">0</span> item dipilih</p>
+      <p class="font-bold text-lg text-red-700" id="total-harga">Rp 0</p>
+    </div>
+    <button onclick="bukaCheckout()" class="bg-red-700 text-white font-bold px-5 py-3 rounded-xl">
+      Lihat Pesanan
+    </button>
+  </div>
+</div>
+
+<!-- Checkout dan ringkasan pesanan -->
+<div id="modal-checkout" class="hidden fixed inset-0 bg-black/60 z-40 flex items-end sm:items-center justify-center">
+  <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b pb-3 mb-4">
+      <h2 class="font-bold text-lg">Ringkasan Pesanan</h2>
+      <button onclick="tutupCheckout()" class="text-xl font-bold">&times;</button>
+    </div>
+
+    <div class="bg-stone-100 p-3 rounded-lg mb-4 text-sm">
+      Nomor meja: <b id="checkout-meja">01</b>
+    </div>
+
+    <div id="list-keranjang" class="space-y-3 mb-4"></div>
+
+    <label class="block text-sm font-semibold mb-1">Nama Pemesan</label>
+    <input id="nama-pemesan" type="text" placeholder="Masukkan nama" class="w-full border rounded-lg p-3 mb-3">
+
+    <label class="block text-sm font-semibold mb-1">Catatan untuk Dapur</label>
+    <textarea id="catatan-pesanan" rows="2" placeholder="Contoh: tidak pakai daun bawang" class="w-full border rounded-lg p-3 mb-4"></textarea>
+
+    <div class="flex justify-between border-t pt-3 mb-4 font-bold">
+      <span>Total Pesanan</span>
+      <span id="modal-total" class="text-red-700">Rp 0</span>
+    </div>
+
+    <h3 class="font-bold mb-2">Pilih Pembayaran</h3>
+
+    <label class="flex items-center gap-3 border rounded-xl p-3 mb-2 cursor-pointer">
+      <input type="radio" name="pembayaran" value="QRIS" onchange="pilihPembayaran()" class="accent-red-700">
       <div>
-        <h1 class="font-bold text-lg">Warung Cak Debbi</h1>
-        <p class="text-xs text-red-100">Pesan langsung dari meja</p>
+        <p class="font-semibold">Bayar dengan QRIS</p>
+        <p class="text-xs text-stone-500">Scan kode QRIS warung</p>
       </div>
-      <div class="bg-white text-red-700 px-3 py-1.5 rounded-lg font-extrabold text-sm shadow">
-        MEJA <span id="nomor-meja">01</span>
-      </div>
-    </div>
-  </header>
+    </label>
 
-  <!-- Filter Kategori -->
-  <div class="max-w-md mx-auto px-4 pt-4 flex gap-2 overflow-x-auto">
-    <button onclick="filterMenu('semua')" class="btn-kat bg-red-700 text-white px-4 py-1.5 rounded-full text-sm font-medium">Semua</button>
-    <button onclick="filterMenu('bakso')" class="btn-kat bg-white text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium border">Bakso</button>
-    <button onclick="filterMenu('Mie')" class="btn-kat bg-white text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium border">Mie</button>
-        <button onclick="filterMenu('minuman')" class="btn-kat bg-white text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium border">Minuman</button>
-  </div>
-
-  <!-- Daftar Menu -->
-  <main id="daftar-menu" class="max-w-md mx-auto p-4 space-y-3"></main>
-
-  <!-- Bar Keranjang Bawah -->
-  <div id="bar-keranjang" class="hidden fixed bottom-0 inset-x-0 bg-white border-t p-4 shadow-lg z-30">
-    <div class="max-w-md mx-auto flex justify-between items-center">
+    <label class="flex items-center gap-3 border rounded-xl p-3 mb-4 cursor-pointer">
+      <input type="radio" name="pembayaran" value="CASH" onchange="pilihPembayaran()" class="accent-red-700">
       <div>
-        <p class="text-xs text-stone-500"><span id="total-item">0</span> item dipilih</p>
-        <p class="font-bold text-lg text-red-700" id="total-harga">Rp 0</p>
+        <p class="font-semibold">Bayar di Kasir</p>
+        <p class="text-xs text-stone-500">Pembayaran langsung di kasir</p>
       </div>
-      <button onclick="bukaModalCheckout()" class="bg-red-700 hover:bg-red-800 text-white font-bold px-5 py-2.5 rounded-xl">
-        Lihat Pesanan
-      </button>
+    </label>
+
+    <div id="area-qris" class="hidden bg-stone-50 border rounded-xl p-4 text-center mb-4">
+      <h3 class="font-bold mb-2">Scan QRIS Warung</h3>
+      <img src="qris-warung.png" alt="QRIS Warung Cak Debbi" class="w-52 h-52 object-contain mx-auto bg-white rounded-lg"
+           onerror="this.style.display='none';document.getElementById('qris-error').classList.remove('hidden')">
+      <p id="qris-error" class="hidden text-sm text-red-600 my-3">
+        Gambar QRIS belum tersedia. Letakkan gambar QRIS warung di folder website dengan nama qris-warung.png.
+      </p>
+      <p class="text-sm text-stone-600 mt-2">
+        Scan kode QRIS menggunakan aplikasi pembayaran. Setelah membayar, kasir akan memeriksa pembayaran.
+      </p>
     </div>
+
+    <button onclick="kirimPesanan()" id="btn-kirim" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl">
+      Buat Pesanan
+    </button>
   </div>
+</div>
 
-  <!-- Modal Konfirmasi Pesanan -->
-  <div id="modal-checkout" class="hidden fixed inset-0 bg-black/60 z-40 flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[85vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-3 mb-3">
-        <h2 class="font-bold text-lg">Konfirmasi Pesanan - Meja <span id="modal-meja">01</span></h2>
-        <button onclick="tutupModalCheckout()" class="text-stone-400 text-xl font-bold">&times;</button>
-      </div>
-
-      <div id="list-keranjang" class="space-y-3 mb-4"></div>
-
-      <label class="block text-sm font-medium mb-1">Nama Pemesan (Opsional)</label>
-      <input type="text" id="nama-pemesan" placeholder="Contoh: Kak Budi" class="w-full border rounded-lg p-2.5 text-sm mb-3" />
-
-      <label class="block text-sm font-medium mb-1">Catatan Tambahan untuk Dapur</label>
-      <textarea id="catatan-pesanan" rows="2" placeholder="Contoh: Tanpa daun bawang, kuah dipisah, sambal 2 sendok..." class="w-full border rounded-lg p-2.5 text-sm mb-4"></textarea>
-
-      <div class="flex justify-between font-bold text-base border-t pt-3 mb-4">
-        <span>Total Bayar (di Kasir)</span>
-        <span class="text-red-700" id="modal-total">Rp 0</span>
-      </div>
-
-      <button onclick="kirimPesanan()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl">
-        Kirim Pesanan ke Dapur
-      </button>
+<!-- Status pesanan -->
+<div id="modal-status" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center">
+  <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b pb-3 mb-4">
+      <h2 class="font-bold text-lg">Status Pesanan</h2>
+      <button onclick="tutupStatus()" class="text-xl font-bold">&times;</button>
     </div>
+
+    <div class="bg-stone-100 p-3 rounded-lg mb-4 text-sm">
+      <p>Nomor pesanan: <b id="status-id">-</b></p>
+      <p>Meja: <b id="status-meja">-</b></p>
+      <p>Pembayaran: <b id="status-metode">-</b></p>
+    </div>
+
+    <div class="mb-4">
+      <p class="text-sm text-stone-500">Status pembayaran</p>
+      <p id="status-bayar" class="font-bold text-red-700">Menunggu</p>
+    </div>
+
+    <div class="border rounded-xl p-4">
+      <h3 class="font-bold mb-3">Perkembangan Pesanan</h3>
+      <div id="status-proses" class="space-y-3"></div>
+    </div>
+
+    <p class="text-xs text-stone-500 mt-4">
+      Status akan diperbarui oleh kasir ketika pesanan diproses.
+    </p>
+
+    <button onclick="tutupStatus()" class="w-full bg-red-700 text-white font-bold py-3 rounded-xl mt-4">
+      Kembali ke Menu
+    </button>
   </div>
+</div>
 
-  <!-- Firebase SDK (Opsional untuk sinkronisasi online antar HP & Kasir) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getDatabase, ref, push, onValue
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-    const firebaseConfig = {
-  databaseURL: "https://warung-bakso-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"
+/* GANTI URL INI DENGAN URL FIREBASE ASLI */
+const firebaseConfig = {
+  databaseURL: "GANTI_DENGAN_DATABASE_URL_FIREBASE_MILIKMU"
+};
+
+let db = null;
+
+try {
+  if (firebaseConfig.databaseURL.startsWith("https://")) {
+    const app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+  }
+} catch (error) {
+  console.error("Firebase tidak terhubung:", error);
+}
+
+const params = new URLSearchParams(window.location.search);
+const nomorMeja = params.get("meja") || "01";
+
+document.getElementById("nomor-meja").textContent = nomorMeja;
+document.getElementById("checkout-meja").textContent = nomorMeja;
+
+const daftarMenu = [
+  {id:1,nama:"Bakso Jumbo Halus",harga:16000,kategori:"bakso",desc:"Bakso besar"},
+  {id:2,nama:"Bakso Jumbo Urat",harga:18000,kategori:"bakso",desc:"Bakso urat"},
+  {id:3,nama:"Bakso Jumbo Telur",harga:18000,kategori:"bakso",desc:"Bakso telur"},
+  {id:4,nama:"Bakso Biasa",harga:13000,kategori:"bakso",desc:"Bakso pada umumnya"},
+  {id:5,nama:"Bakso Tahu",harga:13000,kategori:"bakso",desc:"Bakso tahu"},
+  {id:6,nama:"Mie Ayam Biasa",harga:15000,kategori:"Mie",desc:"Mie ayam biasa"},
+  {id:7,nama:"Mie Ayam Ceker",harga:18000,kategori:"Mie",desc:"Mie ayam + ceker"},
+  {id:8,nama:"Mie Ayam Bakso",harga:18000,kategori:"Mie",desc:"Mie ayam + bakso"},
+  {id:9,nama:"Mie Ayam Telur",harga:18000,kategori:"Mie",desc:"Mie ayam + telur"},
+  {id:10,nama:"Mie Ayam Komplit",harga:24000,kategori:"Mie",desc:"Mie ayam + bakso, telur, ceker"},
+  {id:11,nama:"Kerupuk",harga:5000,kategori:"tambahan",desc:"Kerupuk kriuk"},
+  {id:12,nama:"Es Jeruk Peras",harga:7000,kategori:"minuman",desc:"Perasan jeruk asli"},
+  {id:13,nama:"Es Teh Manis",harga:5000,kategori:"minuman",desc:"Teh melati segar"}
+];
+
+let keranjang = {};
+let pesananAktif = null;
+let stopPantauPesanan = null;
+
+const rupiah = angka => "Rp " + Number(angka || 0).toLocaleString("id-ID");
+
+window.renderMenu = (kategori = "semua") => {
+  const container = document.getElementById("daftar-menu");
+  const filtered = kategori === "semua"
+    ? daftarMenu
+    : daftarMenu.filter(m => m.kategori === kategori);
+
+  container.innerHTML = filtered.map(item => {
+    const qty = keranjang[item.id]?.qty || 0;
+    return `
+      <div class="bg-white p-4 rounded-xl shadow-sm flex justify-between items-center gap-3">
+        <div class="flex-1">
+          <h3 class="font-bold">${item.nama}</h3>
+          <p class="text-xs text-stone-500 mt-1">${item.desc}</p>
+          <p class="font-bold text-red-700 text-sm mt-2">${rupiah(item.harga)}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          ${qty > 0 ? `
+            <button onclick="ubahQty(${item.id},-1)" class="w-8 h-8 rounded-lg bg-stone-200 font-bold">-</button>
+            <span class="font-bold">${qty}</span>
+          ` : ""}
+          <button onclick="ubahQty(${item.id},1)" class="w-8 h-8 rounded-lg bg-red-700 text-white font-bold">+</button>
+        </div>
+      </div>`;
+  }).join("");
+};
+
+window.filterMenu = kategori => {
+  document.querySelectorAll(".btn-kat").forEach(btn => {
+    btn.className = "btn-kat bg-white px-4 py-2 rounded-full text-sm";
+  });
+  event.currentTarget.className = "btn-kat bg-red-700 text-white px-4 py-2 rounded-full text-sm";
+  renderMenu(kategori);
+};
+
+window.ubahQty = (id, delta) => {
+  const produk = daftarMenu.find(m => m.id === id);
+  if (!keranjang[id]) keranjang[id] = {...produk,qty:0};
+  keranjang[id].qty += delta;
+  if (keranjang[id].qty <= 0) delete keranjang[id];
+  updateRingkasan();
+  renderMenu();
+};
+
+function updateRingkasan() {
+  const items = Object.values(keranjang);
+  const jumlah = items.reduce((sum,i) => sum + i.qty,0);
+  const total = items.reduce((sum,i) => sum + i.qty*i.harga,0);
+
+  document.getElementById("bar-keranjang").classList.toggle("hidden",jumlah === 0);
+  document.getElementById("total-item").textContent = jumlah;
+  document.getElementById("total-harga").textContent = rupiah(total);
+}
+
+window.bukaCheckout = () => {
+  if (!Object.keys(keranjang).length) return;
+
+  document.getElementById("list-keranjang").innerHTML =
+    Object.values(keranjang).map(item => `
+      <div class="flex justify-between border-b pb-2 text-sm">
+        <p>${item.nama} <b class="text-red-700">x${item.qty}</b></p>
+        <b>${rupiah(item.harga*item.qty)}</b>
+      </div>
+    `).join("");
+
+  const total = Object.values(keranjang).reduce((sum,i)=>sum+i.qty*i.harga,0);
+  document.getElementById("modal-total").textContent = rupiah(total);
+  document.getElementById("modal-checkout").classList.remove("hidden");
+};
+
+window.tutupCheckout = () => {
+  document.getElementById("modal-checkout").classList.add("hidden");
+};
+
+window.pilihPembayaran = () => {
+  const metode = document.querySelector('input[name="pembayaran"]:checked')?.value;
+  document.getElementById("area-qris").classList.toggle("hidden",metode !== "QRIS");
+};
+
+window.kirimPesanan = async () => {
+  const items = Object.values(keranjang);
+  if (!items.length) return alert("Keranjang masih kosong.");
+
+  const metode = document.querySelector('input[name="pembayaran"]:checked')?.value;
+  if (!metode) return alert("Silakan pilih metode pembayaran.");
+
+  const tombol = document.getElementById("btn-kirim");
+  tombol.disabled = true;
+  tombol.textContent = "Mengirim pesanan...";
+
+  const total = items.reduce((sum,i)=>sum+i.qty*i.harga,0);
+  const sekarang = new Date();
+
+  const pesananBaru = {
+    id: "ORD-" + Date.now().toString().slice(-6),
+    meja: nomorMeja,
+    pemesan: document.getElementById("nama-pemesan").value.trim() || "Pelanggan",
+    catatan: document.getElementById("catatan-pesanan").value.trim() || "-",
+    items: items,
+    total: total,
+    metodePembayaran: metode,
+    payment: metode,
+    pembayaranStatus: metode === "QRIS" ? "menunggu konfirmasi" : "belum dibayar",
+    status: "baru",
+    tanggal: sekarang.getFullYear() + "-" +
+      String(sekarang.getMonth()+1).padStart(2,"0") + "-" +
+      String(sekarang.getDate()).padStart(2,"0"),
+    waktu: sekarang.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})
   };
 
-    let db = null;
-    if (firebaseConfig.databaseURL) {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
+  try {
+    if (db) {
+      const hasil = await push(ref(db,"pesanan"),pesananBaru);
+      pesananAktif = {...pesananBaru,firebaseKey:hasil.key};
+      localStorage.setItem("pesanan_terakhir",JSON.stringify({
+        key:hasil.key, id:pesananBaru.id, online:true
+      }));
+    } else {
+      const data = JSON.parse(localStorage.getItem("pesanan_bakso") || "[]");
+      const key = "LOCAL-" + Date.now();
+      pesananAktif = {...pesananBaru,firebaseKey:key};
+      data.unshift(pesananAktif);
+      localStorage.setItem("pesanan_bakso",JSON.stringify(data));
+      localStorage.setItem("pesanan_terakhir",JSON.stringify({
+        key:key,id:pesananBaru.id,online:false
+      }));
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const nomorMeja = params.get("meja") || "01";
-    document.getElementById("nomor-meja").textContent = nomorMeja;
-    document.getElementById("modal-meja").textContent = nomorMeja;
-
-    const daftarMenu = [
-      { id: 1, nama: "Bakso Jumbo Halus", harga: 16000, kategori: "bakso", desc: "Bakso besar" },
-      { id: 2, nama: "Bakso Jumbo Urat", harga: 18000, kategori: "bakso", desc: "Bakso urat" },
-      { id: 3, nama: "Bakso Jumbo Telur", harga: 18000, kategori: "bakso", desc: "Bakso telur" },
-      { id: 4, nama: "Bakso Biasa", harga: 13000, kategori: "bakso", desc: "Bakso pada umumnya" },
-      { id: 5, nama: "Bakso Tahu", harga: 13000, kategori: "bakso", desc: "Bakso tahu" },
-      { id: 6, nama: "Mie Ayam Biasa", harga: 15000, kategori: "Mie", desc: "Mie ayam biasa" },
-      { id: 7, nama: "Mie Ayam Ceker", harga: 18000, kategori: "Mie", desc: "Mie ayam + ceker" },
-      { id: 8, nama: "Mie Ayam Bakso", harga: 18000, kategori: "Mie", desc: "Mie ayam + Bakso" },
-      { id: 9, nama: "Mie Ayam Telur", harga: 18000, kategori: "Mie", desc: "Mie ayam + telur" },
-      { id: 10, nama: "Mie Ayam Komplit", harga: 24000, kategori: "Mie", desc: "Mie ayam + bakso, Telur, Ceker" },
-      { id: 11, nama: "Kerupuk", harga: 5000, kategori: "tambahan", desc: "kerupuk kriuk maknyus" },
-      { id: 12, nama: "Es Jeruk Peras", harga: 7000, kategori: "minuman", desc: "Perasan jeruk asli segar" },
-      { id: 13, nama: "Es Teh Manis", harga: 5000, kategori: "minuman", desc: "Teh melati segar dengan es batu" },
-    ];
-
-    let keranjang = {};
-
-    window.renderMenu = (kategori = "semua") => {
-      const container = document.getElementById("daftar-menu");
-      container.innerHTML = "";
-      const filtered = kategori === "semua" ? daftarMenu : daftarMenu.filter(m => m.kategori === kategori);
-
-      filtered.forEach(item => {
-        const qty = keranjang[item.id]?.qty || 0;
-        container.innerHTML += `
-          <div class="bg-white p-4 rounded-xl shadow-sm flex justify-between items-center gap-3">
-            <div class="flex-1">
-              <h3 class="font-bold text-stone-800">${item.nama}</h3>
-              <p class="text-xs text-stone-500 mt-0.5">${item.desc}</p>
-              <p class="font-bold text-red-700 text-sm mt-2">Rp ${item.harga.toLocaleString("id-ID")}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              ${qty > 0 ? `
-                <button onclick="ubahQty(${item.id}, -1)" class="w-8 h-8 rounded-lg bg-stone-200 font-bold">-</button>
-                <span class="w-5 text-center font-bold text-sm">${qty}</span>
-              ` : ""}
-              <button onclick="ubahQty(${item.id}, 1)" class="w-8 h-8 rounded-lg bg-red-700 text-white font-bold">+</button>
-            </div>
-          </div>
-        `;
-      });
-    };
-
-    window.filterMenu = (kat) => {
-      renderMenu(kat);
-    };
-
-    window.ubahQty = (id, delta) => {
-      const produk = daftarMenu.find(m => m.id === id);
-      if (!keranjang[id]) keranjang[id] = { ...produk, qty: 0 };
-      keranjang[id].qty += delta;
-      if (keranjang[id].qty <= 0) delete keranjang[id];
-      updateRingkasan();
-      renderMenu();
-    };
-
-    function updateRingkasan() {
-      const items = Object.values(keranjang);
-      const totalItem = items.reduce((sum, i) => sum + i.qty, 0);
-      const totalHarga = items.reduce((sum, i) => sum + (i.qty * i.harga), 0);
-
-      const bar = document.getElementById("bar-keranjang");
-      if (totalItem > 0) {
-        bar.classList.remove("hidden");
-        document.getElementById("total-item").textContent = totalItem;
-        document.getElementById("total-harga").textContent = "Rp " + totalHarga.toLocaleString("id-ID");
-        document.getElementById("modal-total").textContent = "Rp " + totalHarga.toLocaleString("id-ID");
-      } else {
-        bar.classList.add("hidden");
-      }
-    }
-
-    window.bukaModalCheckout = () => {
-      const list = document.getElementById("list-keranjang");
-      list.innerHTML = Object.values(keranjang).map(item => `
-        <div class="flex justify-between text-sm border-b pb-2">
-          <div>
-            <p class="font-semibold">${item.nama} <span class="text-red-700">x${item.qty}</span></p>
-          </div>
-          <p class="font-semibold">Rp ${(item.harga * item.qty).toLocaleString("id-ID")}</p>
-        </div>
-      `).join("");
-      document.getElementById("modal-checkout").classList.remove("hidden");
-    };
-
-    window.tutupModalCheckout = () => {
-      document.getElementById("modal-checkout").classList.add("hidden");
-    };
-
-    window.kirimPesanan = async () => {
-      const items = Object.values(keranjang);
-      if (items.length === 0) return;
-
-      const pesananBaru = {
-        id: "ORD-" + Date.now().toString().slice(-5),
-        meja: nomorMeja,
-        pemesan: document.getElementById("nama-pemesan").value || "Pelanggan",
-        catatan: document.getElementById("catatan-pesanan").value || "-",
-        items: items,
-        total: items.reduce((sum, i) => sum + (i.qty * i.harga), 0),
-        status: "baru", // baru -> dimasak -> selesai
-        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-      };
-
-      if (db) {
-        // Kirim ke Firebase (Online Real-Time)
-        await push(ref(db, "pesanan"), pesananBaru);
-      } else {
-        // Simpan ke LocalStorage (Offline / Simulasi Lokal)
-        const existing = JSON.parse(localStorage.getItem("pesanan_bakso") || "[]");
-        existing.unshift(pesananBaru);
-        localStorage.setItem("pesanan_bakso", JSON.stringify(existing));
-      }
-
-      alert(`Pesanan Meja ${nomorMeja} berhasil dikirim ke dapur! Silakan tunggu pesanan diantar.`);
-      keranjang = {};
-      updateRingkasan();
-      renderMenu();
-      tutupModalCheckout();
-    };
-
+    keranjang = {};
+    updateRingkasan();
     renderMenu();
-  </script>
+    tutupCheckout();
+    tampilkanStatus();
+  } catch (error) {
+    console.error(error);
+    alert("Pesanan gagal dikirim. Periksa koneksi internet atau Firebase.");
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Buat Pesanan";
+  }
+};
+
+function tampilkanStatus() {
+  document.getElementById("modal-status").classList.remove("hidden");
+  perbaruiTampilanStatus(pesananAktif);
+
+  if (stopPantauPesanan) stopPantauPesanan();
+
+  if (db && pesananAktif?.firebaseKey) {
+    stopPantauPesanan = onValue(
+      ref(db,"pesanan/" + pesananAktif.firebaseKey),
+      snapshot => {
+        if (snapshot.exists()) {
+          pesananAktif = {...snapshot.val(),firebaseKey:pesananAktif.firebaseKey};
+          perbaruiTampilanStatus(pesananAktif);
+        }
+      },
+      error => console.error("Gagal memantau status:",error)
+    );
+  }
+}
+
+function perbaruiTampilanStatus(pesanan) {
+  if (!pesanan) return;
+
+  document.getElementById("status-id").textContent = pesanan.id || "-";
+  document.getElementById("status-meja").textContent = pesanan.meja || "-";
+  document.getElementById("status-metode").textContent =
+    pesanan.metodePembayaran || pesanan.payment || "-";
+
+  const bayar = pesanan.pembayaranStatus || "belum dibayar";
+  const labelBayar = {
+    "belum dibayar":"Belum dibayar – silakan ke kasir",
+    "menunggu konfirmasi":"Menunggu konfirmasi pembayaran QRIS",
+    "lunas":"Pembayaran sudah lunas"
+  };
+  document.getElementById("status-bayar").textContent =
+    labelBayar[bayar] || bayar;
+
+  const status = String(pesanan.status || "baru").toLowerCase();
+  const tahapan = [
+    {key:"baru",label:"Pesanan diterima"},
+    {key:"dimasak",label:"Pesanan sedang disiapkan"},
+    {key:"selesai",label:"Pesanan selesai"}
+  ];
+
+  document.getElementById("status-proses").innerHTML = tahapan.map((t,index) => {
+    const aktif = tahapan.findIndex(x=>x.key===status) >= index;
+    return `
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center
+          ${aktif ? "bg-green-600 text-white" : "bg-stone-200 text-stone-500"}">
+          ${aktif ? "✓" : index+1}
+        </div>
+        <p class="${aktif ? "font-bold text-stone-800" : "text-stone-400"}">${t.label}</p>
+      </div>`;
+  }).join("") + (status === "batal"
+    ? '<p class="text-red-600 font-bold mt-3">Pesanan dibatalkan. Silakan hubungi kasir.</p>'
+    : "");
+}
+
+window.tutupStatus = () => {
+  document.getElementById("modal-status").classList.add("hidden");
+  if (stopPantauPesanan) {
+    stopPantauPesanan();
+    stopPantauPesanan = null;
+  }
+};
+
+renderMenu();
+</script>
 </body>
 </html>
