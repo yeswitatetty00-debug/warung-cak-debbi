@@ -148,10 +148,13 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import {getDatabase, ref, push, onValue} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import {
+  getDatabase, ref, push, onValue
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
+/* GANTI URL INI DENGAN URL FIREBASE ASLI */
 const firebaseConfig = {
-  databaseURL: "https://warung-bakso-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"
+  databaseURL: "GANTI_DENGAN_DATABASE_URL_FIREBASE_MILIKMU"
 };
 
 let db = null;
@@ -208,19 +211,22 @@ window.renderMenu = (kategori = "semua") => {
           <p class="text-xs text-stone-500 mt-1">${item.desc}</p>
           <p class="font-bold text-red-700 text-sm mt-2">${rupiah(item.harga)}</p>
         </div>
-        <div class="flex items-center gap-2">${qty > 0 ? `
+        <div class="flex items-center gap-2">
+          ${qty > 0 ? `
             <button onclick="ubahQty(${item.id},-1)" class="w-8 h-8 rounded-lg bg-stone-200 font-bold">-</button>
-            <span class="font-bold">${qty}</span>` : ""}
+            <span class="font-bold">${qty}</span>
+          ` : ""}
           <button onclick="ubahQty(${item.id},1)" class="w-8 h-8 rounded-lg bg-red-700 text-white font-bold">+</button>
         </div>
       </div>`;
   }).join("");
 };
 
-window.filterMenu = (kategori, tombol) => {
+window.filterMenu = kategori => {
   document.querySelectorAll(".btn-kat").forEach(btn => {
-    btn.className = "btn-kat bg-white px-4 py-2 rounded-full text-sm";});
-  tombol.className = "btn-kat bg-red-700 text-white px-4 py-2 rounded-full text-sm";
+    btn.className = "btn-kat bg-white px-4 py-2 rounded-full text-sm";
+  });
+  event.currentTarget.className = "btn-kat bg-red-700 text-white px-4 py-2 rounded-full text-sm";
   renderMenu(kategori);
 };
 
