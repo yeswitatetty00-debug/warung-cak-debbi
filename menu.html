@@ -154,7 +154,7 @@ import {
 
 /* GANTI URL INI DENGAN URL FIREBASE ASLI */
 const firebaseConfig = {
-  databaseURL: "GANTI_DENGAN_DATABASE_URL_FIREBASE_MILIKMU"
+  databaseURL: "https://warung-bakso-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 
 let db = null;
@@ -222,11 +222,11 @@ window.renderMenu = (kategori = "semua") => {
   }).join("");
 };
 
-window.filterMenu = kategori => {
+window.filterMenu = (kategori, tombol) => {
   document.querySelectorAll(".btn-kat").forEach(btn => {
     btn.className = "btn-kat bg-white px-4 py-2 rounded-full text-sm";
   });
-  event.currentTarget.className = "btn-kat bg-red-700 text-white px-4 py-2 rounded-full text-sm";
+  tombol.className = "btn-kat bg-red-700 text-white px-4 py-2 rounded-full text-sm";
   renderMenu(kategori);
 };
 
